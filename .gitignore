@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-ssr/
+
+# local editor/agent scratch space
+.qwen/
+
+# leftovers from ad-hoc browser runs
+.chrome-tmp/
+.shot-*.png
+
+*.local
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0e14" />
+    <meta
+      name="description"
+      content="Шахматный Чапаев — 3D-игра в браузере: щёлкай по фигурам, как из рогатки, и сбивай противника с доски."
+    />
+    <title>Шахматный Чапаев — 3D</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' x='2' font-size='26'%3E%E2%99%9E%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-restart" viewBox="0 0 24 24">
+        <path d="M3.5 12a8.5 8.5 0 1 0 2.9-6.4" /><path d="M3 4.2v5h5" />
+      </symbol>
+      <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="M4 11.2 12 4l8 7.2" /><path d="M6.2 10.4V20h11.6v-9.6" />
+      </symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24">
+        <path d="M3.5 8.5h3L8.4 6h7.2l1.9 2.5h3V19H3.5z" /><circle cx="12" cy="13.2" r="3.2" />
+      </symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24">
+        <path d="M4.5 9.8v4.4h3.2L12 17.6V6.4L7.7 9.8z" /><path d="M15.6 9.4a3.8 3.8 0 0 1 0 5.2" /><path d="M18.2 7a7.3 7.3 0 0 1 0 10" />
+      </symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24">
+        <path d="M4.5 9.8v4.4h3.2L12 17.6V6.4L7.7 9.8z" /><path d="M16.2 9.8l4.4 4.4M20.6 9.8l-4.4 4.4" />
+      </symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.6" /><path d="M9.7 9.5a2.4 2.4 0 1 1 3.3 2.2c-.7.3-1 .9-1 1.6v.5" />
+        <circle cx="12" cy="17" r=".95" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.4 18.4 12 8 18.6z" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7.4" /><circle cx="12" cy="12" r="2.4" />
+        <path d="M12 1.8v3.2M12 19v3.2M1.8 12h3.2M19 12h3.2" />
+      </symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.4 2.6 5.2 13.8h5.4l-1.2 7.6 8.4-11.4h-5.6z" /></symbol>
+    </svg>
+
+    <div id="app">
+      <canvas id="scene"></canvas>
+
+      <div class="hud" id="hud">
+        <header class="topbar">
+          <div class="brand">
+            <span class="brand-glyph" aria-hidden="true">♞</span>
+            <span class="brand-name">Шахматный <em>Чапаев</em></span>
+            <span class="badge" id="modeBadge">Чапаев</span>
+          </div>
+
+          <div class="turn" id="turnPill" data-color="w">
+            <span class="turn-glyph" id="turnGlyph" aria-hidden="true">♙</span>
+            <span class="turn-label" id="turnLabel">Ход белых</span>
+          </div>
+
+          <div class="scores">
+            <div class="score" data-color="w">
+              <span class="score-num" id="whiteCount">16</span>
+              <span class="score-cap">белые</span>
+              <div class="tray" id="whiteTray" aria-hidden="true"></div>
+            </div>
+            <div class="score" data-color="b">
+              <span class="score-num" id="blackCount">16</span>
+              <span class="score-cap">чёрные</span>
+              <div class="tray" id="blackTray" aria-hidden="true"></div>
+            </div>
+          </div>
+        </header>
+
+        <div class="toasts" id="toasts" aria-live="polite"></div>
+
+        <footer class="bottombar">
+          <div class="gauge" id="power" data-visible="false">
+            <div class="gauge-track"><div class="gauge-fill" id="powerFill"></div></div>
+            <span class="gauge-label" id="powerLabel">Сила</span>
+          </div>
+          <p class="hint" id="hint">Тяни назад от своей фигуры — как из рогатки</p>
+          <div class="toolbar">
+            <button class="btn" id="btnMenu" type="button" title="Меню" aria-label="Меню">
+              <svg><use href="#i-home" /></svg>
+            </button>
+            <button class="btn" id="btnRestart" type="button" title="Начать заново" aria-label="Начать заново">
+              <svg><use href="#i-restart" /></svg>
+            </button>
+            <button class="btn" id="btnCamera" type="button" title="Камера к своему краю" aria-label="Камера к своему краю">
+              <svg><use href="#i-camera" /></svg>
+            </button>
+            <button class="btn" id="btnSound" type="button" title="Звук" aria-label="Звук" data-on="true">
+              <svg class="on"><use href="#i-sound" /></svg><svg class="off"><use href="#i-mute" /></svg>
+            </button>
+            <button class="btn" id="btnHelp" type="button" title="Как играть" aria-label="Как играть">
+              <svg><use href="#i-help" /></svg>
+            </button>
+          </div>
+        </footer>
+      </div>
+
+      <div class="overlay" id="menu">
+        <div class="panel panel--menu">
+          <div class="hero">
+            <span class="hero-glyph" aria-hidden="true">♞</span>
+            <h1 class="title">Шахматный <span>Чапаев</span></h1>
+            <p class="subtitle">Щёлкай по фигурам, как из рогатки, и сбивай противника с доски</p>
+          </div>
+          <div class="modes" id="modes" role="radiogroup" aria-label="Режим игры"></div>
+          <button class="cta" id="btnStart" type="button">
+            <svg class="cta-icon"><use href="#i-play" /></svg>Начать игру
+          </button>
+          <button class="btn btn--wide btn--net" id="btnNet" type="button">
+            <svg><use href="#i-bolt" /></svg>Играть онлайн
+          </button>
+          <p class="note">Вдвоём за одним экраном — или по сети, напрямую и без сервера</p>
+        </div>
+      </div>
+
+      <div class="overlay is-hidden" id="over" aria-hidden="true">
+        <div class="panel panel--over">
+          <span class="hero-glyph" id="overGlyph" aria-hidden="true">♚</span>
+          <h2 class="title title--sm" id="overTitle">Победа</h2>
+          <p class="subtitle" id="overReason"></p>
+          <dl class="stats" id="overStats"></dl>
+          <div class="actions">
+            <button class="cta" id="btnRematch" type="button">Реванш</button>
+            <button class="btn btn--wide" id="btnOverMenu" type="button">В меню</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay is-hidden" id="help" aria-hidden="true">
+        <div class="panel panel--help">
+          <header class="panel-head">
+            <h2 class="title title--sm">Как играть</h2>
+            <button class="btn btn--icon" id="btnHelpClose" type="button" aria-label="Закрыть">
+              <svg><use href="#i-close" /></svg>
+            </button>
+          </header>
+          <div class="help-body" id="helpBody"></div>
+        </div>
+      </div>
+
+      <div class="overlay is-hidden" id="net" aria-hidden="true">
+        <div class="panel panel--net">
+          <header class="panel-head">
+            <h2 class="title title--sm">Онлайн-партия</h2>
+            <button class="btn btn--icon" id="btnNetClose" type="button" aria-label="Закрыть">
+              <svg><use href="#i-close" /></svg>
+            </button>
+          </header>
+
+          <div class="net-step" id="netRole">
+            <p class="net-note">
+              Соединение идёт напрямую между браузерами, сервер не нужен:
+              обменяйтесь двумя кодами в любом мессенджере.
+            </p>
+            <div class="actions actions--stack">
+              <button class="cta" id="btnNetHost" type="button">Создать комнату</button>
+              <button class="btn btn--wide" id="btnNetJoin" type="button">Присоединиться</button>
+            </div>
+            <p class="net-note net-note--dim" id="netModeNote"></p>
+          </div>
+
+          <div class="net-step is-hidden" id="netExchange">
+            <p class="net-status" id="netStatus" data-tone=""></p>
+            <div class="net-field" id="netFieldA" hidden>
+              <span class="net-label" id="netLabelA"></span>
+              <textarea class="net-code" id="netCodeA" rows="4" spellcheck="false" autocomplete="off"></textarea>
+              <button class="btn btn--wide" id="netActionA" type="button" hidden></button>
+            </div>
+            <div class="net-field" id="netFieldB" hidden>
+              <span class="net-label" id="netLabelB"></span>
+              <textarea class="net-code" id="netCodeB" rows="4" spellcheck="false" autocomplete="off"></textarea>
+              <button class="btn btn--wide" id="netActionB" type="button" hidden></button>
+            </div>
+            <div class="actions">
+              <button class="btn btn--wide" id="btnNetBack" type="button">Отмена</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="boot" id="boot">
+        <div class="boot-ring"></div>
+        <p>Расставляем фигуры…</p>
+      </div>
+    </div>
+
+    <noscript>Для игры нужен включённый JavaScript.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

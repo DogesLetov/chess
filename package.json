@@ -1,0 +1,18 @@
+{
+  "name": "chess-brawl",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "3D chess-meets-Chapaev: flick pieces across the board and knock them off.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.182.0"
+  },
+  "devDependencies": {
+    "vite": "^7.2.0"
+  }
+}
