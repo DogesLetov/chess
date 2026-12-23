@@ -7,15 +7,50 @@ import { CAMERA, RENDER, WHITE } from './config.js';
 const ORBIT_LERP = 0.14;
 
 export class Stage {
+  /** Cheap capability probe: try to get a raw WebGL context on a throwaway
+   *  canvas. Returns false on machines where WebGL is disabled (hardware
+   *  acceleration off, blocked/blacklisted GPU driver, some RDP/VM setups). */
+  static isWebGLAvailable() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch (e) {
+      return false;
+    }
+  }
+
   constructor(canvas) {
     this.canvas = canvas;
 
-    this.renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: RENDER.antialias,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
+    // Some machines (remote-desktop / VM GPUs, blocked or blacklisted drivers,
+    // "Disable hardware acceleration" flag) cannot create a WebGL context at
+    // all; others only refuse the expensive variants. Probe once up front so
+    // we can show a friendly message instead of letting THREE.WebGLRenderer
+    // throw (and spam the console), then try progressively cheaper configs.
+    if (!Stage.isWebGLAvailable()) {
+      throw new Error('webgl-unavailable');
+    }
+
+    const attempts = [
+      { antialias: RENDER.antialias, alpha: true, powerPreference: 'high-performance' },
+      { antialias: false, alpha: true, powerPreference: 'default' },
+      {},
+    ];
+
+    this.renderer = null;
+    for (const opts of attempts) {
+      try {
+        this.renderer = new THREE.WebGLRenderer({ canvas, ...opts });
+        break;
+      } catch (e) {
+        this.renderer = null;
+      }
+    }
+    if (!this.renderer) {
+      throw new Error('webgl-unavailable');
+    }
+    /** True when the renderer came up on a fallback config (no AA/HW hints). */
+    this.degraded = this.renderer.capabilities.isWebGL2 === false;
     this.renderer.setPixelRatio(this._pixelRatio());
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;

@@ -927,6 +927,20 @@ body {
   to { transform: rotate(360deg); }
 }
 
+/* Shown in place of the spinner when WebGL cannot be created at all. */
+.boot-error-title {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.boot-error-hint {
+  max-width: 42ch;
+  margin: 0 auto;
+  text-align: center;
+  line-height: 1.5;
+}
+
 /* --- Responsive ----------------------------------------------------------- */
 
 @media (max-width: 720px) {

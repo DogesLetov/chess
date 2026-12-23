@@ -631,4 +631,29 @@ class App {
 }
 
 const canvas = document.getElementById('scene');
-window.__chessBrawl = new App(canvas);
+
+try {
+  window.__chessBrawl = new App(canvas);
+} catch (e) {
+  // Most common cause: WebGL is unavailable on this machine (hardware
+  // acceleration disabled, blocked/blacklisted GPU driver, RDP/VM session).
+  // Show a readable message instead of leaving the boot spinner forever.
+  console.error(e);
+  const boot = document.getElementById('boot');
+  if (boot) {
+    boot.classList.remove('is-done');
+    boot.innerHTML = '';
+    const title = document.createElement('p');
+    title.className = 'boot-error-title';
+    title.textContent = e && e.message === 'webgl-unavailable'
+      ? 'Браузер не смог создать WebGL-контекст'
+      : 'Не удалось запустить игру';
+    const hint = document.createElement('p');
+    hint.className = 'boot-error-hint';
+    hint.textContent = e && e.message === 'webgl-unavailable'
+      ? 'Включите аппаратное ускорение в настройках браузера (chrome://settings → «Использовать аппаратное ускорение»), обновите драйвер видеокарты или откройте сайт в другом браузере. На рабочем ПК это часто корпоративная политика или удалённая сессия без GPU.'
+      : 'Обновите страницу. Если ошибка повторится, посмотрите детали в консоли разработчика.';
+    boot.append(title, hint);
+  }
+}
+
